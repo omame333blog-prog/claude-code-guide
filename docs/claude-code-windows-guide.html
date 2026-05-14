@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 導入ガイド — Windows版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+.material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;line-height:1;}
+
+:root {
+  --bg:#f0edea; --bg2:#e8e4e0; --bg3:#dedad5;
+  --border:rgba(0,0,0,0.08);
+  --amber:#c8860a; --amber-dim:rgba(200,134,10,0.10);
+  --red:#c04040; --red-dim:rgba(192,64,64,0.08);
+  --green:#2e9469; --green-dim:rgba(46,148,105,0.08);
+  --blue:#2a6db5; --blue-dim:rgba(42,109,181,0.08);
+  --ink:#1c1814; --text:#3a3530; --text-dim:rgba(58,53,48,0.5);
+  --serif:'Noto Serif JP',serif; --sans:'Noto Sans JP',sans-serif; --mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8;overflow-x:hidden;}
+a{color:var(--blue);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--amber),var(--green),var(--blue));z-index:200;transition:width 0.1s linear;}
+
+/* ── NAV ── */
+nav{position:fixed;top:3px;left:0;right:0;z-index:90;padding:0.65rem 2rem;display:flex;align-items:center;gap:1rem;background:linear-gradient(to bottom,rgba(240,237,234,0.97) 0%,transparent 100%);backdrop-filter:blur(6px);}
+nav .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 2s ease-in-out infinite;flex-shrink:0;}
+nav .label{font-family:var(--mono);font-size:0.62rem;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;flex:1;}
+.nav-parts{display:flex;gap:0.1rem;align-items:center;flex-wrap:wrap;}
+.nav-part{font-family:var(--mono);font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;padding:0.25rem 0.5rem;border-radius:2px;transition:color 0.15s,background 0.15s;white-space:nowrap;}
+.nav-part:hover{color:var(--ink);background:rgba(0,0,0,0.07);}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);}}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8rem 2rem 5rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 75% 20%,rgba(200,134,10,0.07) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 15% 80%,rgba(42,109,181,0.05) 0%,transparent 60%);pointer-events:none;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%);}
+.hero-inner{max-width:800px;margin:0 auto;width:100%;position:relative;}
+.hero-tag{display:inline-flex;align-items:center;gap:0.5rem;font-family:var(--mono);font-size:0.68rem;letter-spacing:0.2em;color:var(--amber);text-transform:uppercase;border:1px solid rgba(200,134,10,0.3);padding:0.35rem 0.75rem;border-radius:2px;margin-bottom:2rem;opacity:0;animation:fadeUp 0.8s 0.2s ease forwards;}
+.hero-title{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,6vw,3.5rem);line-height:1.3;letter-spacing:-0.01em;color:var(--ink);margin-bottom:1rem;opacity:0;animation:fadeUp 0.8s 0.4s ease forwards;}
+.hero-title em{font-style:normal;color:var(--amber);}
+.hero-sub{font-size:1rem;color:var(--text-dim);line-height:1.8;max-width:560px;margin-bottom:3rem;opacity:0;animation:fadeUp 0.8s 0.6s ease forwards;}
+.hero-toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0.6rem;max-width:800px;margin-bottom:3rem;opacity:0;animation:fadeUp 0.8s 0.8s ease forwards;}
+.toc-item{display:flex;align-items:center;gap:0.6rem;padding:0.65rem 0.9rem;background:#fff;border:1px solid var(--border);border-radius:4px;text-decoration:none;color:var(--text);font-size:0.82rem;transition:border-color 0.15s,box-shadow 0.15s;}
+.toc-item:hover{border-color:var(--amber);box-shadow:0 2px 8px rgba(200,134,10,0.1);text-decoration:none;}
+.toc-num{font-family:var(--mono);font-size:0.62rem;color:var(--amber);letter-spacing:0.1em;flex-shrink:0;}
+.scroll-hint{display:flex;align-items:center;gap:0.5rem;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase;opacity:0;animation:fadeUp 0.8s 1s ease forwards;}
+.scroll-hint span{display:inline-block;animation:bounce 1.5s ease-in-out infinite;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(5px);}}
+
+/* ── SECTIONS ── */
+.section{padding:5rem 2rem;}
+.section-inner{max-width:800px;margin:0 auto;}
+.section-header{margin-bottom:3rem;}
+.section-tag{display:inline-flex;align-items:center;gap:0.4rem;font-family:var(--mono);font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;padding:0.3rem 0.65rem;border-radius:2px;margin-bottom:1rem;}
+.section-tag.amber{color:var(--amber);background:var(--amber-dim);border:1px solid rgba(200,134,10,0.2);}
+.section-tag.green{color:var(--green);background:var(--green-dim);border:1px solid rgba(46,148,105,0.2);}
+.section-tag.red{color:var(--red);background:var(--red-dim);border:1px solid rgba(192,64,64,0.2);}
+.section-tag.blue{color:var(--blue);background:var(--blue-dim);border:1px solid rgba(42,109,181,0.2);}
+.section-title{font-family:var(--serif);font-size:clamp(1.5rem,4vw,2.2rem);font-weight:700;color:var(--ink);line-height:1.35;margin-bottom:0.75rem;}
+.section-lead{font-size:0.95rem;color:var(--text-dim);max-width:580px;line-height:1.85;}
+.divider{height:1px;background:var(--border);max-width:800px;margin:0 auto;}
+
+/* ── FADE ANIMATION ── */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity 0.55s ease,transform 0.55s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* ── DOWNLOAD BUTTON ── */
+.dl-btn{display:inline-flex;align-items:center;gap:0.65rem;background:var(--ink);color:#fff;text-decoration:none;padding:0.75rem 1.4rem;font-family:var(--sans);font-size:0.88rem;font-weight:500;border-radius:3px;margin-top:0.85rem;transition:opacity 0.15s;}
+.dl-btn:hover{opacity:0.85;text-decoration:none;}
+.dl-btn .material-symbols-outlined{font-size:1.1rem;}
+.dl-btn-sub{font-family:var(--mono);font-size:0.62rem;color:rgba(255,255,255,0.5);letter-spacing:0.06em;}
+
+/* ── REQUIREMENT CARDS ── */
+.req-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;}
+.req-card{background:#fff;border:1px solid var(--border);padding:1.75rem;position:relative;}
+.req-card-num{font-family:var(--mono);font-size:0.6rem;letter-spacing:0.2em;color:var(--amber);text-transform:uppercase;margin-bottom:0.8rem;}
+.req-card-title{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem;}
+.req-card-body{font-size:0.875rem;color:var(--text);line-height:1.85;}
+.req-card-body strong{color:var(--ink);}
+.req-badge{display:inline-block;font-family:var(--mono);font-size:0.6rem;letter-spacing:0.12em;background:var(--amber-dim);color:var(--amber);padding:0.2rem 0.55rem;border-radius:2px;border:1px solid rgba(200,134,10,0.2);margin-top:0.75rem;}
+
+/* ── CHECKLIST ── */
+.checklist{list-style:none;margin-top:1.25rem;display:flex;flex-direction:column;gap:0.5rem;}
+.checklist li{display:flex;align-items:flex-start;gap:0.65rem;font-size:0.875rem;line-height:1.7;}
+.checklist input[type=checkbox]{margin-top:0.25rem;width:15px;height:15px;accent-color:var(--green);flex-shrink:0;cursor:pointer;}
+.checklist label{cursor:pointer;}
+.checklist input[type=checkbox]:checked + label{color:var(--text-dim);text-decoration:line-through;}
+.highlight-note{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;background:var(--amber-dim);border:1px solid rgba(200,134,10,0.25);color:var(--amber);padding:0.25rem 0.65rem;border-radius:2px;margin-top:0.5rem;}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:0;margin-top:2rem;}
+.step{display:grid;grid-template-columns:48px 1fr;gap:0;}
+.step-line{display:flex;flex-direction:column;align-items:center;}
+.step-num{width:40px;height:40px;border-radius:50%;border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.72rem;color:var(--amber);font-weight:500;flex-shrink:0;background:#fff;}
+.step-connector{flex:1;width:2px;background:var(--border);margin:4px 0;}
+.step:last-child .step-connector{display:none;}
+.step-body{padding:0 0 2rem 1.25rem;}
+.step-title{font-family:var(--serif);font-weight:700;font-size:1rem;color:var(--ink);margin-bottom:0.4rem;}
+.step-desc{font-size:0.875rem;color:var(--text);line-height:1.85;}
+.step-desc strong{color:var(--ink);}
+.step-link{display:inline-flex;align-items:center;gap:0.3rem;font-family:var(--mono);font-size:0.7rem;color:var(--blue);background:var(--blue-dim);border:1px solid rgba(42,109,181,0.2);padding:0.3rem 0.65rem;border-radius:2px;margin-top:0.6rem;text-decoration:none;transition:background 0.15s;}
+.step-link:hover{background:rgba(42,109,181,0.14);text-decoration:none;}
+
+/* ── TROUBLE CARDS ── */
+.trouble-list{display:flex;flex-direction:column;gap:1rem;margin-top:2rem;}
+.trouble-card{background:#fff;border:1px solid rgba(192,64,64,0.15);border-left:3px solid var(--red);padding:1.25rem 1.5rem;}
+.trouble-q{font-family:var(--serif);font-weight:700;font-size:0.95rem;color:var(--red);margin-bottom:0.5rem;display:flex;align-items:center;gap:0.5rem;}
+.trouble-a{font-size:0.875rem;color:var(--text);line-height:1.85;}
+.trouble-a strong{color:var(--ink);}
+
+/* ── TIP CARDS ── */
+.tips-grid{display:flex;flex-direction:column;gap:1.5rem;margin-top:2rem;}
+.tip-card{background:#fff;border:1px solid var(--border);padding:1.75rem;}
+.tip-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;}
+.tip-num{font-family:var(--mono);font-size:0.6rem;letter-spacing:0.2em;color:var(--green);text-transform:uppercase;}
+.tip-title{font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--ink);}
+.tip-body{font-size:0.875rem;color:var(--text);line-height:1.85;margin-bottom:1rem;}
+.tip-body strong{color:var(--ink);}
+.code-block{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--ink);padding:0.75rem 1rem;border-radius:4px;margin-top:0.75rem;}
+.code-text{font-family:var(--mono);font-size:0.82rem;color:#c8d0da;letter-spacing:0.05em;}
+.copy-btn{flex-shrink:0;font-family:var(--mono);font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(200,208,218,0.6);background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);padding:0.25rem 0.6rem;border-radius:2px;cursor:pointer;transition:color 0.15s,background 0.15s;white-space:nowrap;}
+.copy-btn:hover{color:#fff;background:rgba(255,255,255,0.15);}
+.copy-btn.copied{color:var(--green);border-color:rgba(46,148,105,0.4);}
+.tip-effect{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.8rem;color:var(--green);background:var(--green-dim);border:1px solid rgba(46,148,105,0.2);padding:0.65rem 0.9rem;border-radius:3px;margin-top:0.75rem;}
+.shortcut-badge{display:inline-flex;align-items:center;gap:0.25rem;font-family:var(--mono);font-size:0.75rem;background:var(--bg2);border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:3px;color:var(--ink);}
+
+/* ── SKILLS GRID ── */
+.skills-flow{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem;padding:1rem 1.25rem;background:#fff;border:1px solid var(--border);}
+.skills-flow-step{display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:var(--text);}
+.skills-flow-step .num{font-family:var(--mono);font-size:0.6rem;background:var(--blue-dim);color:var(--blue);border:1px solid rgba(42,109,181,0.2);padding:0.15rem 0.45rem;border-radius:2px;}
+.skills-flow-arrow{color:var(--text-dim);font-size:0.85rem;}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-top:2rem;}
+.skill-card{background:#fff;border:1px solid var(--border);padding:1.25rem;}
+.skill-name{font-family:var(--mono);font-size:0.72rem;color:var(--blue);letter-spacing:0.05em;margin-bottom:0.5rem;}
+.skill-desc{font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:0.85rem;}
+.skills-install{margin-top:2rem;}
+.skills-install p{font-size:0.875rem;color:var(--text-dim);margin-bottom:0.75rem;}
+
+/* ── WEB VERSION ── */
+.web-card{background:#fff;border:1px solid rgba(42,109,181,0.2);border-left:3px solid var(--blue);padding:1.75rem;margin-top:2rem;}
+.web-card-title{font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--ink);margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem;}
+.web-card-body{font-size:0.875rem;color:var(--text);line-height:1.85;}
+.merit-list{list-style:none;margin-top:0.75rem;display:flex;flex-direction:column;gap:0.35rem;}
+.merit-list li{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.875rem;}
+.merit-icon{color:var(--blue);flex-shrink:0;font-size:1rem;}
+
+/* ── NEXT STEPS ── */
+.prompt-examples{display:flex;flex-direction:column;gap:1rem;margin-top:2rem;}
+.prompt-example{background:#fff;border:1px solid var(--border);padding:1.25rem;}
+.prompt-label{font-family:var(--mono);font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:0.5rem;}
+.prompt-text{font-size:0.875rem;color:var(--ink);line-height:1.8;margin-bottom:0.75rem;}
+.closing-card{background:var(--amber-dim);border:1px solid rgba(200,134,10,0.2);padding:2rem;margin-top:3rem;text-align:center;}
+.closing-card p{font-family:var(--serif);font-size:1rem;color:var(--ink);line-height:1.9;}
+.closing-card strong{color:var(--amber);}
+
+/* ── FOOTER ── */
+footer{padding:3rem 2rem;border-top:1px solid var(--border);text-align:center;}
+footer p{font-family:var(--mono);font-size:0.65rem;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  nav .label{display:none;}
+  .nav-parts{gap:0;}
+  .req-grid{grid-template-columns:1fr;}
+  .hero-toc{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:420px){
+  .hero-toc{grid-template-columns:1fr;}
+  .skills-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <div class="dot"></div>
+  <span class="label">Claude Code — Windows Guide</span>
+  <div class="nav-parts">
+    <a class="nav-part" href="#prereq">01 準備</a>
+    <a class="nav-part" href="#install">02 導入</a>
+    <a class="nav-part" href="#trouble">03 トラブル</a>
+    <a class="nav-part" href="#tips">04 コツ</a>
+    <a class="nav-part" href="#skills">05 スキル</a>
+    <a class="nav-part" href="#web">06 Web版</a>
+    <a class="nav-part" href="#next">07 次へ</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">
+      <span class="material-symbols-outlined" style="font-size:0.85rem;">terminal</span>
+      Windows 対応 / 完全ガイド
+    </div>
+    <h1 class="hero-title">Claude Code<br><em>導入ガイド</em></h1>
+    <p class="hero-sub">このページを上から順に進めるだけで、Windows環境にClaude Codeを導入できます。レクチャー後も手元に置いて使ってください。</p>
+
+    <nav class="hero-toc">
+      <a class="toc-item" href="#prereq"><span class="toc-num">01</span> 導入前の必須条件</a>
+      <a class="toc-item" href="#install"><span class="toc-num">02</span> 導入ステップ</a>
+      <a class="toc-item" href="#trouble"><span class="toc-num">03</span> よくあるトラブル</a>
+      <a class="toc-item" href="#tips"><span class="toc-num">04</span> 指示出しの3つのコツ</a>
+      <a class="toc-item" href="#skills"><span class="toc-num">05</span> 発信・事業を加速するスキル</a>
+      <a class="toc-item" href="#web"><span class="toc-num">06</span> 環境構築が難しい場合</a>
+      <a class="toc-item" href="#next"><span class="toc-num">07</span> 次のステップ</a>
+    </nav>
+
+    <div class="scroll-hint">
+      <span class="material-symbols-outlined" style="font-size:0.9rem;">keyboard_arrow_down</span>
+      <span>下にスクロール</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 01 PREREQ ── -->
+<section class="section" id="prereq">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag amber">
+        <span class="material-symbols-outlined" style="font-size:0.9rem;">checklist</span>
+        01 / 必須条件
+      </div>
+      <h2 class="section-title">導入前に揃える<br>2つの必須条件</h2>
+      <p class="section-lead">この2点が揃っていないとClaude Codeは動きません。まずここから確認しましょう。</p>
+    </div>
+
+    <div class="req-grid">
+      <div class="req-card reveal">
+        <div class="req-card-num">condition 01</div>
+        <div class="req-card-title">
+          <span class="material-symbols-outlined" style="font-size:1.2rem;color:var(--amber);">payments</span>
+          Claude 有料プランの契約
+        </div>
+        <div class="req-card-body">
+          Claude Codeの利用には<strong>月額 $20〜の有料プラン</strong>（Pro / Max / Team / Enterprise）が必要です。無料プランでは利用できません。
+          <br><br>
+          まだ契約していない場合は <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> からアップグレードしてください。
+          <div class="req-badge">Pro $20 / Max $100〜 / Team $30〜</div>
+        </div>
+      </div>
+
+      <div class="req-card reveal">
+        <div class="req-card-num">condition 02</div>
+        <div class="req-card-title">
+          <span class="material-symbols-outlined" style="font-size:1.2rem;color:var(--amber);">code_blocks</span>
+          Git for Windows のインストール
+        </div>
+        <div class="req-card-body">
+          Windows環境でClaude Codeを動かすには<strong>Gitが必須</strong>です。まだ入っていない場合は下記から取得してください。
+
+          <a class="dl-btn" href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined">download</span>
+            <span>
+              Git for Windows をダウンロード
+              <span class="dl-btn-sub" style="display:block;">git-scm.com/downloads/win</span>
+            </span>
+          </a>
+
+          <ul class="checklist" style="margin-top:1rem;">
+            <li>
+              <input type="checkbox" id="g1">
+              <label for="g1">インストーラーを起動</label>
+            </li>
+            <li>
+              <input type="checkbox" id="g2">
+              <label for="g2">途中の設定は<strong>すべてデフォルト</strong>のまま「Next」を押し続ける</label>
+            </li>
+            <li>
+              <input type="checkbox" id="g3">
+              <label for="g3">"Adjusting your PATH environment" の画面で<br><strong>「Git from the command line and also from 3rd-party software」</strong>が選択されていることを確認</label>
+            </li>
+            <li>
+              <input type="checkbox" id="g4">
+              <label for="g4">「Install」を押してインストール完了</label>
+            </li>
+          </ul>
+          <div class="highlight-note">
+            <span class="material-symbols-outlined" style="font-size:0.85rem;">warning</span>
+            「Add to PATH」が通っていないとコマンドが動きません
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 02 INSTALL ── -->
+<section class="section" id="install">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag green">
+        <span class="material-symbols-outlined" style="font-size:0.9rem;">download</span>
+        02 / 導入ステップ
+      </div>
+      <h2 class="section-title">一番かんたんな方法<br>デスクトップアプリ版の導入</h2>
+      <p class="section-lead">ターミナルの操作に不慣れな方はこちらがスムーズです。5ステップで完了します。</p>
+    </div>
+
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">01</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">デスクトップアプリをダウンロード・インストール</div>
+          <div class="step-desc">
+            公式サイトからWindows用インストーラーを取得します。
+            <br>
+            <a class="step-link" href="https://claude.ai/download" target="_blank" rel="noopener">
+              <span class="material-symbols-outlined" style="font-size:0.85rem;">open_in_new</span>
+              claude.ai/download
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">02</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">アプリを起動してログイン</div>
+          <div class="step-desc">
+            インストール後にアプリを開き、有料プランのアカウントでログインします。ブラウザが自動で開いて認証が求められることがあります。<strong>ブラウザ側で「認証成功」と表示されるまで待ってください。</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">03</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">「コード（Code）」タブを開く</div>
+          <div class="step-desc">
+            アプリ上部の <strong>「コード」タブ</strong>をクリックします。ここがAIとの共同作業スペースです。
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">04</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">プロジェクトフォルダを選択</div>
+          <div class="step-desc">
+            「フォルダを選択」ボタンを押し、デスクトップなどに作った<strong>空のフォルダ</strong>を選びます。このフォルダの中がAIの作業場になります。
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-line">
+          <div class="step-num">05</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">「信頼する」を選択して完了</div>
+          <div class="step-desc">
+            「このワークスペースを信頼しますか？」と確認が出たら <strong>「信頼する」</strong>を選びます。これで準備完了です。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 03 TROUBLE ── -->
+<section class="section" id="trouble">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag red">
+        <span class="material-symbols-outlined" style="font-size:0.9rem;">bug_report</span>
+        03 / よくあるトラブル
+      </div>
+      <h2 class="section-title">詰まったときに<br>まず確認すること</h2>
+      <p class="section-lead">Windows環境でよく起きるトラブルと解決策をまとめました。</p>
+    </div>
+
+    <div class="trouble-list">
+      <div class="trouble-card reveal">
+        <div class="trouble-q">
+          <span class="material-symbols-outlined" style="font-size:1rem;">help</span>
+          エンターキーが押せない・入力を受け付けない
+        </div>
+        <div class="trouble-a">
+          ログイン時にブラウザが開いた場合、<strong>ブラウザ側の認証が完了するまでアプリは入力を受け付けません。</strong>ブラウザに「認証成功」と出るまで待ってからアプリに戻ってください。
+        </div>
+      </div>
+
+      <div class="trouble-card reveal">
+        <div class="trouble-q">
+          <span class="material-symbols-outlined" style="font-size:1rem;">help</span>
+          「git が見つからない」「コマンドが認識されない」
+        </div>
+        <div class="trouble-a">
+          Gitのインストール直後はパスが反映されていないことがあります。<strong>アプリを完全に閉じて再起動</strong>してみてください。それでも解決しない場合は<strong>PCを再起動</strong>してください。
+        </div>
+      </div>
+
+      <div class="trouble-card reveal">
+        <div class="trouble-q">
+          <span class="material-symbols-outlined" style="font-size:1rem;">help</span>
+          「コード」タブが表示されない
+        </div>
+        <div class="trouble-a">
+          有料プランでログインしているか確認してください。無料プランではコードタブは表示されません。アカウントのプランは <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> のアカウント設定から確認できます。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 04 TIPS ── -->
+<section class="section" id="tips">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag green">
+        <span class="material-symbols-outlined" style="font-size:0.9rem;">lightbulb</span>
+        04 / 指示出しのコツ
+      </div>
+      <h2 class="section-title">AIとのやり取りを<br>半分に減らす3つのコツ</h2>
+      <p class="section-lead">「何度もやり取りして時間がかかる」を解消するテクニックです。</p>
+    </div>
+
+    <div class="tips-grid">
+      <div class="tip-card reveal">
+        <div class="tip-header">
+          <span class="tip-num">tip 01</span>
+          <div class="tip-title">CLAUDE.md でAIにルールを覚えさせる</div>
+        </div>
+        <div class="tip-body">
+          最初に <code style="font-family:var(--mono);background:var(--bg2);padding:0.1em 0.4em;border-radius:2px;font-size:0.82em;">/init</code> と入力して実行すると、AIがプロジェクトを分析して <strong>CLAUDE.md</strong> という設定ファイルを自動生成します。
+          <br><br>
+          ここに「常に日本語で回答して」「デザインは白基調で」などの好みを書いておけば、次回から同じ指示を繰り返す必要がなくなります。
+        </div>
+        <div class="code-block">
+          <span class="code-text">/init</span>
+          <button class="copy-btn" data-copy="/init">COPY</button>
+        </div>
+        <div class="tip-effect">
+          <span class="material-symbols-outlined" style="font-size:1rem;">check_circle</span>
+          毎回の「常に日本語で」が不要になり、やり取りが激減
+        </div>
+      </div>
+
+      <div class="tip-card reveal">
+        <div class="tip-header">
+          <span class="tip-num">tip 02</span>
+          <div class="tip-title">プランモードで先に設計図を確認する</div>
+        </div>
+        <div class="tip-body">
+          いきなりコードを書かせると、AIが勘違いしたまま進んで修正に時間がかかります。
+          <br><br>
+          <span class="shortcut-badge">Shift</span> + <span class="shortcut-badge">Tab</span> でプランモードに切り替えると、AIが「まずこれを作って、次にここを直します」と<strong>計画だけを提示</strong>します。その時点で修正指示を出せば、無駄な生成を防げます。
+        </div>
+        <div class="tip-effect">
+          <span class="material-symbols-outlined" style="font-size:1rem;">check_circle</span>
+          「あ、そこじゃない」という手戻りをゼロに近づける
+        </div>
+      </div>
+
+      <div class="tip-card reveal">
+        <div class="tip-header">
+          <span class="tip-num">tip 03</span>
+          <div class="tip-title">/compact でAIの頭をリフレッシュする</div>
+        </div>
+        <div class="tip-body">
+          会話が長くなるとAIは混乱し、返答が遅くなったり精度が落ちたりします。
+          <br><br>
+          定期的に <code style="font-family:var(--mono);background:var(--bg2);padding:0.1em 0.4em;border-radius:2px;font-size:0.82em;">/compact</code> と入力すると、重要な文脈だけを残して履歴を整理し、動作が再びスムーズになります。
+        </div>
+        <div class="code-block">
+          <span class="code-text">/compact</span>
+          <button class="copy-btn" data-copy="/compact">COPY</button>
+        </div>
+        <div class="tip-effect">
+          <span class="material-symbols-outlined" style="font-size:1rem;">check_circle</span>
+          長時間作業でも精度を維持できる
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 05 SKILLS ── -->
+<section class="section" id="skills">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag blue">
+        <span class="material-symbols-outlined" style="font-size:0.9rem;">extension</span>
+        05 / Skills
+      </div>
+      <h2 class="section-title">自分専用の「Skills」で<br>繰り返し作業をコマンド化する</h2>
+      <p class="section-lead">Skillsとは、よく使う指示をひとつのコマンドに登録する仕組みです。「毎週メルマガを書く」「SNS投稿案を出す」など、<strong>自分の仕事に合わせて中身を作り込む</strong>ことで初めて本当に使えるものになります。</p>
+    </div>
+
+    <div class="trouble-card reveal" style="border-left-color:var(--amber);border-color:rgba(200,134,10,0.15);margin-bottom:2rem;">
+      <div class="trouble-q" style="color:var(--amber);">
+        <span class="material-symbols-outlined" style="font-size:1rem;">tips_and_updates</span>
+        Skills はテンプレートであって、完成品ではない
+      </div>
+      <div class="trouble-a">
+        既製のSkillをインストールするだけでは、あなたの業種・ターゲット・トーンに合った出力にはなりません。<strong>自分のビジネスに合わせて中身を書き直す</strong>か、最初から自分で作ることを前提に考えましょう。
+      </div>
+    </div>
+
+    <div class="skills-flow reveal">
+      <div class="skills-flow-step">
+        <span class="num">参考</span>
+        既製Skillを入れてみる
+      </div>
+      <span class="skills-flow-arrow">→</span>
+      <div class="skills-flow-step">
+        <span class="num">カスタム</span>
+        自分の業種・言葉に書き直す
+      </div>
+      <span class="skills-flow-arrow">→</span>
+      <div class="skills-flow-step">
+        <span class="num">発展</span>
+        ゼロから自分専用を作る
+      </div>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-name">marketing:draft-content</div>
+        <div class="skill-desc">ブログ・SNS・メルマガのドラフト生成。ターゲットや文体は自分のビジネスに合わせて書き直しが必要です。</div>
+        <div class="code-block">
+          <span class="code-text" style="font-size:0.7rem;">/install marketing:draft-content</span>
+          <button class="copy-btn" data-copy="/install marketing:draft-content">COPY</button>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-name">marketing:email-sequence</div>
+        <div class="skill-desc">ステップメールを設計・作成。読者ステージや商品に合わせて構成を変えることが前提です。</div>
+        <div class="code-block">
+          <span class="code-text" style="font-size:0.7rem;">/install marketing:email-sequence</span>
+          <button class="copy-btn" data-copy="/install marketing:email-sequence">COPY</button>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-name">marketing:campaign-plan</div>
+        <div class="skill-desc">キャンペーン企画をプランに落とし込む。自分の販売サイクルや媒体に合わせた調整が必要です。</div>
+        <div class="code-block">
+          <span class="code-text" style="font-size:0.7rem;">/install marketing:campaign-plan</span>
+          <button class="copy-btn" data-copy="/install marketing:campaign-plan">COPY</button>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-name">document-skills:xlsx</div>
+        <div class="skill-desc">売上管理・分析シートをExcelで生成。どの数字を管理したいかを自分で定義して使います。</div>
+        <div class="code-block">
+          <span class="code-text" style="font-size:0.7rem;">/install document-skills:xlsx</span>
+          <button class="copy-btn" data-copy="/install document-skills:xlsx">COPY</button>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-name">anthropic-skills:schedule</div>
+        <div class="skill-desc">定期タスクの自動化。どんな作業を・いつ・どう実行させるかは自分で設定します。</div>
+        <div class="code-block">
+          <span class="code-text" style="font-size:0.7rem;">/install anthropic-skills:schedule</span>
+          <button class="copy-btn" data-copy="/install anthropic-skills:schedule">COPY</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="web-card reveal" style="border-left-color:var(--green);border-color:rgba(46,148,105,0.2);margin-top:2rem;">
+      <div class="web-card-title">
+        <span class="material-symbols-outlined" style="font-size:1.1rem;color:var(--green);">construction</span>
+        自分専用のSkillを作る — skill-creator
+      </div>
+      <div class="web-card-body">
+        「こういう作業を毎回やっている」という繰り返しタスクがあれば、<strong>ゼロから自分だけのSkillを作ること</strong>ができます。
+        <br><br>
+        Claude Codeのチャット欄で以下を実行すると、AIが対話しながらSkillを組み立ててくれます。
+        <div class="code-block" style="margin-top:0.85rem;">
+          <span class="code-text">/skill-creator</span>
+          <button class="copy-btn" data-copy="/skill-creator">COPY</button>
+        </div>
+        <ul class="merit-list" style="margin-top:1rem;">
+          <li>
+            <span class="material-symbols-outlined merit-icon" style="color:var(--green);">check_circle</span>
+            <span>「毎週月曜に今週のSNS投稿案を5本出す」など、自分の業務フローをそのままコマンド化できる</span>
+          </li>
+          <li>
+            <span class="material-symbols-outlined merit-icon" style="color:var(--green);">check_circle</span>
+            <span>一度作れば次回からスラッシュコマンド（例：<code style="font-family:var(--mono);background:var(--bg2);padding:0.1em 0.35em;border-radius:2px;font-size:0.82em;">/sns-draft</code>）一発で呼び出せる</span>
+          </li>
+          <li>
+            <span class="material-symbols-outlined merit-icon" style="color:var(--green);">check_circle</span>
+            <span>プログラミング知識は不要。AIとの対話だけで完成する</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 06 WEB ── -->
+<section class="section" id="web">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag blue">
+        <span class="material-symbols-outlined" style="font-size:0.9rem;">public</span>
+        06 / Web版
+      </div>
+      <h2 class="section-title">ローカル環境構築が<br>難しい場合はWeb版へ</h2>
+      <p class="section-lead">GItの設定などでどうしても詰まる場合は、ブラウザだけで使えるWeb版を試してください。</p>
+    </div>
+
+    <div class="web-card reveal">
+      <div class="web-card-title">
+        <span class="material-symbols-outlined" style="font-size:1.1rem;color:var(--blue);">laptop_mac</span>
+        Claude Code on the Web
+      </div>
+      <div class="web-card-body">
+        <a href="https://claude.ai/code" target="_blank" rel="noopener">claude.ai/code</a> にアクセスするだけで使い始められます。環境構築は一切不要です。
+
+        <ul class="merit-list" style="margin-top:1rem;">
+          <li>
+            <span class="material-symbols-outlined merit-icon">check_circle</span>
+            <span>GitHubのリポジトリに接続するだけですぐ使える</span>
+          </li>
+          <li>
+            <span class="material-symbols-outlined merit-icon">check_circle</span>
+            <span>PCへのインストール作業が一切不要</span>
+          </li>
+          <li>
+            <span class="material-symbols-outlined merit-icon">check_circle</span>
+            <span>外出先でスマホからも修正依頼が出せる</span>
+          </li>
+          <li>
+            <span class="material-symbols-outlined merit-icon">check_circle</span>
+            <span>デスクトップ版と同じ有料アカウントでそのまま利用可能</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 07 NEXT ── -->
+<section class="section" id="next">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag amber">
+        <span class="material-symbols-outlined" style="font-size:0.9rem;">rocket_launch</span>
+        07 / 次のステップ
+      </div>
+      <h2 class="section-title">まずここから始めよう<br>最初の一歩</h2>
+      <p class="section-lead">最初から完璧を求めず、簡単なものを作ることから始めましょう。下のプロンプトをそのままコピーして使ってください。</p>
+    </div>
+
+    <div class="prompt-examples">
+      <div class="prompt-example reveal">
+        <div class="prompt-label">はじめての1本 — シンプルなWebページ</div>
+        <div class="prompt-text">「私の自己紹介ページを作ってください。名前、仕事内容、得意なこと、連絡先（ダミーでOK）を載せたシンプルな1枚のHTMLページにしてください。」</div>
+        <button class="copy-btn" style="background:var(--bg2);color:var(--text);border:1px solid var(--border);" data-copy="私の自己紹介ページを作ってください。名前、仕事内容、得意なこと、連絡先（ダミーでOK）を載せたシンプルな1枚のHTMLページにしてください。">COPY</button>
+      </div>
+
+      <div class="prompt-example reveal">
+        <div class="prompt-label">発信者向け — メルマガ構成の叩き台</div>
+        <div class="prompt-text">「私はフリーランスのコンサルタントです。毎週木曜に配信するメルマガの構成テンプレートを作ってください。読者は副業を始めたい会社員で、毎回1,000字前後を想定しています。」</div>
+        <button class="copy-btn" style="background:var(--bg2);color:var(--text);border:1px solid var(--border);" data-copy="私はフリーランスのコンサルタントです。毎週木曜に配信するメルマガの構成テンプレートを作ってください。読者は副業を始めたい会社員で、毎回1,000字前後を想定しています。">COPY</button>
+      </div>
+
+      <div class="prompt-example reveal">
+        <div class="prompt-label">事業者向け — 簡易売上管理シートの自動生成</div>
+        <div class="prompt-text">「月別の売上・支出・利益を記録できるExcelシートを作ってください。グラフも自動で表示されるようにしてください。月は1月〜12月分用意してください。」</div>
+        <button class="copy-btn" style="background:var(--bg2);color:var(--text);border:1px solid var(--border);" data-copy="月別の売上・支出・利益を記録できるExcelシートを作ってください。グラフも自動で表示されるようにしてください。月は1月〜12月分用意してください。">COPY</button>
+      </div>
+    </div>
+
+    <div class="closing-card reveal">
+      <p>Claude Codeは、隣に座っている非常に優秀なエンジニアです。<br>まずは小さな一歩から始めて、<strong>AIとの呼吸を合わせていきましょう。</strong></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Claude Code Windows Guide &mdash; 最終更新 2025年</p>
+</footer>
+
+<script>
+// ── PROGRESS BAR ──
+const bar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = (scrollTop / docHeight * 100) + '%';
+});
+
+// ── REVEAL ON SCROLL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// ── COPY BUTTONS ──
+document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'COPIED';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  });
+});
+</script>
+</body>
+</html>
